@@ -242,8 +242,7 @@ class RecordService : Service() {
     }.getOrNull() ?: uri.lastPathSegment?.substringAfterLast('/')?.substringBeforeLast('.')
 
     private fun notification(text: String): Notification {
-        val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.channel_recording), NotificationManager.IMPORTANCE_LOW))
+        channel(this)
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notify)
@@ -262,6 +261,14 @@ class RecordService : Service() {
         /** The rate takes are recorded at: every Android phone records at it. */
         const val RATE = 44100
         private const val CHANNEL = "recording"
+
+        /**
+         * Made when the app opens: Android 13 and later asks about notifications when the first channel
+         * is made, and that question must not come up over a take.
+         */
+        fun channel(context: android.content.Context) = context.getSystemService(NotificationManager::class.java)
+            .createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.channel_recording), NotificationManager.IMPORTANCE_LOW))
+
         private const val NOTIFICATION = 1
 
         @Volatile var stopListening = false

@@ -56,6 +56,7 @@ class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.wanderwildwood.hanauta.audio.RecordService.channel(this)
         if (savedInstanceState == null) {
             // Copies left by an earlier run: files sent long ago, and a shared file whose read
             // never finished. Not while a read is under way, which may be using one.
