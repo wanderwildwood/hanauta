@@ -456,8 +456,11 @@ private fun RowScope.Tool(text: String, enabled: Boolean, tag: String, bold: Boo
             fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
             textAlign = TextAlign.Center,
             // Two lines, so a long label ("Join next") wraps rather than being cut where eight
-            // tools share one landscape row at the 16 sp floor; 48 dp holds two lines.
-            maxLines = 2,
+            // tools share one landscape row at the 16 sp floor; 48 dp holds two lines. A single word
+            // has nowhere to wrap, so it is narrowed instead of broken when the phone's font is wide.
+            maxLines = if (' ' in text) 2 else 1,
+            softWrap = ' ' in text,
+            modifier = if (' ' in text) Modifier else Modifier.narrowToFit(),
         )
     }
 }
