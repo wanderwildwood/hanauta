@@ -50,7 +50,7 @@ Changing the key, grid or tempo places the notes again from the voice.
 The roll shows two bars at a time, a row to a semitone; a swipe or the arrows turn the page.
 Behind the notes, a dotted line shows the pitch the voice actually took. Press a note to choose
 it, then **Up** and **Down** move it a semitone, **Shorter** and **Longer** change it by a step
-of the grid, **Join next** makes it one with the note after it, **Split** cuts it in two, and
+of the grid, **Join** makes it one with the note after it, **Split** cuts it in two, and
 **Delete** asks for a second press. **Undo** steps back through every change.
 
 **Play** plays the notes from the page on screen, with the recording quieter underneath if

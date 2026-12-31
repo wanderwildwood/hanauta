@@ -73,19 +73,37 @@
     <!-- ============================================================ -->
     <!-- A take -->
 
-    <!-- The take's settings line: "G major · 100 a minute · eighths" -->
-    <string name="take_settings">%1$s · %2$s · %3$s</string>
+    <!-- The quiet line under the roll: "G major · 100 a minute" -->
+    <string name="take_settings">%1$s · %2$s</string>
     <!-- "Bars 3–4 of 9" -->
     <string name="take_bars">Bars %1$d–%2$d of %3$d</string>
     <string name="take_bar">Bar %1$d of %2$d</string>
-    <string name="take_none_selected">Press a note to change it.</string>
-    <!-- The chosen note: "E4, bar 2 beat 3" -->
+    <string name="take_none_selected">Press a note to change it</string>
+    <!-- The chosen note between the arrows: "G4, two beats" -->
+    <string name="take_selected_length">%1$s, %2$s</string>
+    <string name="take_half_beat">half a beat</string>
+    <!-- "one beat", "1½ beats" -->
+    <plurals name="take_beats">
+        <item quantity="one">%1$s beat</item>
+        <item quantity="other">%1$s beats</item>
+    </plurals>
+    <string-array name="take_numbers">
+        <item>one</item>
+        <item>two</item>
+        <item>three</item>
+        <item>four</item>
+        <item>five</item>
+        <item>six</item>
+        <item>seven</item>
+        <item>eight</item>
+    </string-array>
+    <!-- Said by a screen reader after the chosen note: "E4, bar 2 beat 3" -->
     <string name="take_selected">%1$s, bar %2$d beat %3$s</string>
     <string name="edit_up">Up</string>
     <string name="edit_down">Down</string>
     <string name="edit_shorter">Shorter</string>
     <string name="edit_longer">Longer</string>
-    <string name="edit_merge">Join next</string>
+    <string name="edit_merge">Join</string>
     <string name="edit_split">Split</string>
     <string name="edit_delete">Delete</string>
     <string name="edit_delete_armed">Delete it</string>
@@ -139,10 +157,6 @@
     <string name="grid_sixteenth">Sixteenth notes</string>
     <string name="grid_triplet">Eighth-note triplets</string>
     <!-- Short, for the take's settings line -->
-    <string name="grid_quarter_short">quarters</string>
-    <string name="grid_eighth_short">eighths</string>
-    <string name="grid_sixteenth_short">sixteenths</string>
-    <string name="grid_triplet_short">triplets</string>
 
     <!-- ============================================================ -->
     <!-- Settings -->

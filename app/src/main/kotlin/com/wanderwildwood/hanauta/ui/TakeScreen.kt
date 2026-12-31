@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -55,7 +56,6 @@ import com.wanderwildwood.hanauta.data.Takes
 import com.wanderwildwood.hanauta.music.Edits
 import com.wanderwildwood.hanauta.music.Grid
 import com.wanderwildwood.hanauta.music.Key
-import com.wanderwildwood.hanauta.music.NoteNames
 import com.wanderwildwood.hanauta.music.PPQ
 import com.wanderwildwood.hanauta.music.Quantise
 import com.wanderwildwood.hanauta.music.Undo
@@ -206,9 +206,13 @@ fun TakeScreen(id: Long, onBack: () -> Unit) {
                     // The name a take starts with is its date; pressing it renames the take.
                     TextMMD(
                         text = t.name,
+                        style = if (t.name.length > 9) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                         maxLines = 1,
+                        softWrap = false,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.heightIn(min = 48.dp).wrapContentHeight(Alignment.CenterVertically).clickable { renaming = true }.testTag("title"),
+                        // A name a letter or two too long is drawn a little narrower; a longer one is cut.
+                        modifier = Modifier.heightIn(min = 48.dp).wrapContentHeight(Alignment.CenterVertically).clickable { renaming = true }.testTag("title")
+                            .then(if (t.name.length <= 13) Modifier.narrowToFit(0f) else Modifier),
                     )
                 },
                 navigationIcon = { BarButton(Icons.Back, stringResource(R.string.cd_back), onBack) },
@@ -222,25 +226,7 @@ fun TakeScreen(id: Long, onBack: () -> Unit) {
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().padding(horizontal = 12.dp)) {
-            TextMMD(
-                text = stringResource(R.string.take_settings, Words.key(context, t.key), Words.tempo(context, t.tempo), Words.gridShort(context, t.grid)),
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { more = true }.wrapContentHeight(Alignment.CenterVertically),
-            )
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                BarButton(Icons.ChevronLeft, stringResource(R.string.cd_previous_bars)) { turnTo(page - 1) }
-                val firstBar = page * bars + 1
-                val lastBar = minOf(firstBar + bars - 1, maxOf(1, (last + barTicks - 1) / barTicks))
-                val allBars = maxOf(1, (last + barTicks - 1) / barTicks)
-                TextMMD(
-                    text = if (lastBar > firstBar) stringResource(R.string.take_bars, firstBar, lastBar, allBars)
-                    else stringResource(R.string.take_bar, firstBar, allBars),
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f),
-                )
-                BarButton(Icons.ChevronRight, stringResource(R.string.cd_next_bars)) { turnTo(page + 1) }
-            }
+            Spacer(Modifier.height(12.dp))
             Box(Modifier.weight(1f).fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.onSurface)) {
                 if (t.notes.isEmpty()) {
                     TextMMD(text = stringResource(R.string.take_empty), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp))
@@ -262,32 +248,46 @@ fun TakeScreen(id: Long, onBack: () -> Unit) {
                     )
                 }
             }
-            val n = t.notes.getOrNull(selected)
-            TextMMD(
-                text = if (n == null) stringResource(R.string.take_none_selected) else {
-                    val (bar, beat) = Words.place(n.start, t.beatsPerBar)
-                    stringResource(R.string.take_selected, NoteNames.name(n.pitch, t.key), bar, beat)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (n != null) FontWeight.Bold else FontWeight.Normal,
-                modifier = Modifier.padding(vertical = 6.dp).testTag("selected"),
-            )
-            val on = n != null
-            val g = t.grid.ticks
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Tool(stringResource(R.string.edit_up), on, "up") { edit(Edits.move(t.notes, selected, 1)) }
-                Tool(stringResource(R.string.edit_down), on, "down") { edit(Edits.move(t.notes, selected, -1)) }
-                Tool(stringResource(R.string.edit_shorter), on, "shorter") { edit(Edits.lengthen(t.notes, selected, -1, g)) }
-                Tool(stringResource(R.string.edit_longer), on, "longer") { edit(Edits.lengthen(t.notes, selected, 1, g)) }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                // An arrow only where there are more bars that way; its room stays, so the words do.
+                if (page > 0) BarButton(Icons.ChevronLeft, stringResource(R.string.cd_previous_bars)) { turnTo(page - 1) }
+                else Spacer(Modifier.size(48.dp))
+                val firstBar = page * bars + 1
+                val lastBar = minOf(firstBar + bars - 1, maxOf(1, (last + barTicks - 1) / barTicks))
+                val allBars = maxOf(1, (last + barTicks - 1) / barTicks)
+                val barsText = if (lastBar > firstBar) stringResource(R.string.take_bars, firstBar, lastBar, allBars)
+                else stringResource(R.string.take_bar, firstBar, allBars)
+                BarsOrNote(barsText, t.notes.getOrNull(selected), t.key, t.beatsPerBar, Modifier.weight(1f))
+                if (page < pages - 1) BarButton(Icons.ChevronRight, stringResource(R.string.cd_next_bars)) { turnTo(page + 1) }
+                else Spacer(Modifier.size(48.dp))
             }
-            Spacer(Modifier.height(6.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Tool(stringResource(R.string.edit_merge), on && selected < t.notes.size - 1, "merge") { edit(Edits.mergeNext(t.notes, selected)) }
-                Tool(stringResource(R.string.edit_split), on && n!!.length >= 2 * g, "split") { edit(Edits.split(t.notes, selected, g)) }
-                Tool(stringResource(if (delete.on) R.string.edit_delete_armed else R.string.edit_delete), on, "delete", bold = delete.on) {
-                    delete.press { edit(Edits.delete(t.notes, selected)) }
+            val n = t.notes.getOrNull(selected)
+            val g = t.grid.ticks
+            UnderRoll(
+                picked = n != null,
+                empty = t.notes.isEmpty(),
+                canUndo = canUndo,
+                onUndo = ::undoOne,
+                settings = stringResource(R.string.take_settings, Words.key(context, t.key), Words.tempo(context, t.tempo)),
+                onSettings = { more = true },
+            ) {
+                if (n != null) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Tool(stringResource(R.string.edit_up), true, "up") { edit(Edits.move(t.notes, selected, 1)) }
+                        Tool(stringResource(R.string.edit_down), true, "down") { edit(Edits.move(t.notes, selected, -1)) }
+                        Tool(stringResource(R.string.edit_shorter), true, "shorter") { edit(Edits.lengthen(t.notes, selected, -1, g)) }
+                        Tool(stringResource(R.string.edit_longer), true, "longer") { edit(Edits.lengthen(t.notes, selected, 1, g)) }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Tool(stringResource(R.string.edit_merge), selected < t.notes.size - 1, "merge") { edit(Edits.mergeNext(t.notes, selected)) }
+                        Tool(stringResource(R.string.edit_split), n.length >= 2 * g, "split") { edit(Edits.split(t.notes, selected, g)) }
+                        Tool(stringResource(if (delete.on) R.string.edit_delete_armed else R.string.edit_delete), true, "delete", bold = delete.on) {
+                            delete.press { edit(Edits.delete(t.notes, selected)) }
+                        }
+                        Tool(stringResource(R.string.edit_undo), canUndo, "undo") { undoOne() }
+                    }
                 }
-                Tool(stringResource(R.string.edit_undo), canUndo, "undo") { undoOne() }
             }
             Spacer(Modifier.height(12.dp))
         }
@@ -442,7 +442,7 @@ private object TurnProof {
 }
 
 @Composable
-private fun RowScope.Tool(text: String, enabled: Boolean, tag: String, bold: Boolean = false, onClick: () -> Unit) {
+internal fun RowScope.Tool(text: String, enabled: Boolean, tag: String, bold: Boolean = false, onClick: () -> Unit) {
     OutlinedButtonMMD(
         onClick = onClick,
         enabled = enabled,
@@ -454,7 +454,7 @@ private fun RowScope.Tool(text: String, enabled: Boolean, tag: String, bold: Boo
             style = MaterialTheme.typography.labelSmall,
             fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
             textAlign = TextAlign.Center,
-            // Two lines, so a long label ("Join next") wraps rather than being cut where eight
+            // Two lines, so a long label wraps rather than being cut where eight
             // tools share one landscape row at the 16 sp floor; 48 dp holds two lines. A single word
             // has nowhere to wrap, so it is narrowed instead of broken when the phone's font is wide.
             maxLines = if (' ' in text) 2 else 1,

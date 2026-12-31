@@ -30,15 +30,6 @@ object Words {
         },
     )
 
-    fun gridShort(context: Context, grid: Grid): String = context.getString(
-        when (grid) {
-            Grid.Quarter -> R.string.grid_quarter_short
-            Grid.Eighth -> R.string.grid_eighth_short
-            Grid.Sixteenth -> R.string.grid_sixteenth_short
-            Grid.Triplet -> R.string.grid_triplet_short
-        },
-    )
-
     /** The day and time a take was made, which is the name it starts with: "Oct 24, 2026, 3:05 PM". */
     fun recordedAt(id: Long): String =
         DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(id))
@@ -57,15 +48,36 @@ object Words {
         val inBar = tick % (PPQ * beatsPerBar)
         val beat = inBar / PPQ + 1
         val part = inBar % PPQ
-        val frac = when (part) {
-            0 -> ""
-            PPQ / 4 -> "¼"
-            PPQ / 3 -> "⅓"
-            PPQ / 2 -> "½"
-            2 * PPQ / 3 -> "⅔"
-            3 * PPQ / 4 -> "¾"
-            else -> "+"
-        }
+        val frac = fraction(part)
         return bar to "$beat$frac"
+    }
+
+    /** A part of a beat, in ticks, as its sign: "½". Empty for none. */
+    private fun fraction(part: Int) = when (part) {
+        0 -> ""
+        PPQ / 4 -> "¼"
+        PPQ / 3 -> "⅓"
+        PPQ / 2 -> "½"
+        2 * PPQ / 3 -> "⅔"
+        3 * PPQ / 4 -> "¾"
+        else -> "+"
+    }
+
+    /** A length in ticks as its whole beats and the part of a beat left over: 720 is 1 and "½". */
+    fun beats(ticks: Int): Pair<Int, String> = ticks / PPQ to fraction(ticks % PPQ)
+
+    /** How long a note lasts: "half a beat", "one beat", "1½ beats", "two beats". */
+    fun length(context: Context, ticks: Int): String {
+        val (whole, part) = beats(ticks)
+        if (whole == 0 && part == "½") return context.getString(R.string.take_half_beat)
+        val words = context.resources.getStringArray(R.array.take_numbers)
+        val amount = when {
+            whole == 0 -> part
+            part.isEmpty() -> words.getOrNull(whole - 1) ?: whole.toString()
+            else -> "$whole$part"
+        }
+        // "¼ beat" and "one beat" are singular; anything over one is not.
+        val quantity = if (whole == 0 || (whole == 1 && part.isEmpty())) 1 else 2
+        return context.resources.getQuantityString(R.plurals.take_beats, quantity, amount)
     }
 }
